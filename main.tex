@@ -1,0 +1,545 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=.97in,bottom=.97in,left=1.08in,right=1.08in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,microtype,xcolor,tikz}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{183047}
+\definecolor{sea}{HTML}{00756B}
+\definecolor{clay}{HTML}{B04521}
+\tikzset{gridline/.style={draw=ink!14,thin}}
+\hypersetup{pdftitle={The price of a receiver guarantee in Bayesian persuasion},
+pdfsubject={Information design, discrete concavification and robust disclosure}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\medskip\noindent{\color{sea}\bfseries #1}\quad}
+\newcommand{\name}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\co}{\operatorname{co}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\figcap}[2]{\par\smallskip\noindent{\small\textbf{\color{sea}Figure #1.} #2\par}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3.3pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\emergencystretch}{1.7em}
+\linespread{1.075}
+\raggedbottom
+\begin{document}
+\noindent{\bfseries\color{sea}\small INFORMATION DESIGN \enspace / \enspace ECONOMIC THEORY}
+\par\vspace{10pt}
+\noindent{\LARGE\bfseries\color{ink}The price of a receiver guarantee\\[4pt] in Bayesian persuasion\par}
+\medskip
+\noindent{\large Discrete concavification and threshold actions in Lean 4}
+\par\medskip\hrule\medskip
+\noindent\textbf{Abstract.}
+A sender designs a test to maximize approvals. The receiver uses a cutoff $k$,
+while the actual expected return to approving at belief $x$ is $x-t$.
+The test may be lost in transit. We derive the exact worst-case sender payoff
+subject to a guaranteed receiver surplus. A two-message experiment attains
+the bound. The guarantee can initially be free, then costs exactly $1/t$
+units of sender payoff per unit of surplus. At a positive prior below a lax cutoff, even a zero
+guarantee is costly. The argument uses a characterization of all attainable
+approval rates and approved good-state masses. We give machine-checked proofs
+of these results, finite-state splitting at boundary priors, and the discrete
+concavification theorem with a sharp state-count bound.
+
+\sect{What does a guarantee buy?}
+A recommender can report a high score frequently by grouping weak candidates
+with strong ones. A regulator might instead ask how much expected value the
+recipient gets from following the reports. Counting approvals alone cannot
+answer that question. We also need the share of the entire population that
+is both approved and good. This second statistic makes it possible to price
+a receiver guarantee even when the delivery rate is unknown.
+
+The distinction between a decision rule and a welfare criterion matters.
+A Bayesian receiver who maximizes her own expected payoff can ignore
+information. A strict loss relative to silence therefore needs an additional
+mechanism. We specify that mechanism as a discrepancy between the applied
+cutoff and the break-even belief. This distinction separates a genuine
+failure of the rule from a mere redistribution of the gains from information.
+
+\lead{Relation to prior work.}
+Kamenica and Gentzkow \cite{kg} establish the posterior formulation and
+concavification principle. Ichihashi \cite{ich} studies feasible payoffs under
+restrictions on sender information. Pan et al.\ \cite{pan} study learning
+with distorted beliefs. Here the cutoff is known. Our object is the joint
+effect of a surplus floor, a fixed fee and uncertain delivery on the
+optimal experiment. We follow the emphasis of Formal Economics \cite{fe}
+on making each result's assumptions inspectable.
+
+\newpage
+\sect{Splitting a prior, including its boundary}
+Let $S$ be a finite set of states and $I$ a finite set of message labels.
+For any finite set $D$, write $\Delta(D)$ for nonnegative vectors on $D$
+with coordinate sum one. A prior $\mu\in\Delta(S)$, weights
+$w\in\Delta(I)$ and posteriors $q_i\in\Delta(S)$ specify a proposed
+information structure. An experiment is a stochastic kernel $K$ from
+$S$ to $I$. We say it implements the proposal when the two descriptions
+give the same joint law,
+\begin{equation}
+             \mu_s K_{si}=w_i q_i(s) \qquad (s\in S,\ i\in I).
+             \label{joint}
+\end{equation}
+The equality applies even if one of the marginals is zero. Summing over
+states gives $\sum_s \mu_s K_{si}=w_i$. For a positive-weight message,
+division by $w_i$ recovers the usual posterior. A label with weight zero
+can carry any specified belief without changing expectations.
+
+\begin{thm}[Splitting]\label{split}
+The proposal is implementable if and only if
+$\sum_i w_iq_i=\mu$. No full-support restriction is required.
+\end{thm}
+\begin{proof}
+Sum \eqref{joint} over $i$ and use the row sums of $K$ for necessity.
+For sufficiency take
+\[
+ K_{si}=
+ \begin{cases}
+  w_i q_i(s)/\mu_s & \mu_s>0,\\
+  w_i & \mu_s=0.
+ \end{cases}
+\]
+In the first case the mean equation normalizes the row. In the second
+case the row already sums to one. Each $w_i q_i(s)$ is nonnegative
+and bounded by its row sum $\mu_s=0$, so \eqref{joint} holds there too.
+\end{proof}
+
+\lead{A boundary calculation.}
+Take $\mu=(1,0)$, $w=(1,0)$ and $q_1=(1,0)$, $q_2=(0,1)$.
+Both rows in the construction are $(1,0)$. The joint table has only
+one nonzero entry. The second posterior is never observed. Dividing
+the second row by the prior or conditioning on the second message
+would each require division by zero. The joint-law formulation avoids
+both operations.
+
+\lead{Economic content.}
+Commitment here means the test is selected before its outcome is known,
+then executed as specified. Implementability says nothing about whether
+a sender who can freely replace a realized message would actually reveal
+it. Section 5 adds the relevant incentive condition for the threshold model.
+
+\newpage
+\sect{Removing messages without losing value}
+A menu $A$ assigns each label $x$ a belief $q(x)\in\Delta(S)$ and a
+sender payoff $v(x)\in\R$. A finite lottery consists of weights $w_i$
+and labels $x_i$. Its mean and return are
+\[
+ M(w,x)=\sum_i w_iq(x_i),\qquad Y(w,x)=\sum_i w_i v(x_i).
+\]
+The feasible priors form $H=\co(q(A))$. Call $V(\mu)$ the supremum of
+returns with mean $\mu$ using at most $m=|S|$ labels. We first justify
+the restriction on the number of labels. This argument works for any
+menu, including an infinite one, because it acts on a single finite lottery.
+
+\begin{lem}[Support reduction]\label{compress}
+Every finite lottery has a replacement with the same mean, weakly
+higher return and at most $m$ labels.
+\end{lem}
+\begin{proof}
+If there are more than $m$ labels, their belief vectors in $\R^S$ are
+linearly dependent. Choose a nonzero vector $g$ with
+$\sum_i g_iq(x_i)=0$. Summing coordinates gives $\sum_i g_i=0$.
+Negate $g$ if necessary to arrange $\sum_i g_i v(x_i)\le0$.
+At least one $g_i$ is positive. Set
+\[
+ \gamma=\min_{g_i>0}\frac{w_i}{g_i},\qquad
+ w'_i=w_i-\gamma g_i.
+\]
+The new weights are nonnegative and sum to one. The mean is unchanged.
+The return increases by $-\gamma\sum_i g_i v(x_i)\ge0$. A minimizing
+index has zero new weight and can be removed, even if $\gamma=0$.
+Induct on the number of labels.
+\end{proof}
+
+\lead{Why the state count is exact.}
+With a pure-belief menu $q(s)=e_s$ and strictly positive prior, every
+state must occur in the support. A missing state would have mean
+coordinate zero. The weights $\mu_s$ on the respective states suffice.
+This proves sharpness within the discrete class for each positive $m$.
+The statement concerns positive-weight messages after unused labels are
+deleted. Duplicating a label is always possible.
+
+\lead{Why the payoff need not be another dimension.}
+An application of a convex-hull bound to the graph might preserve an
+arbitrary initial return. At an optimum the relevant requirement is
+weaker. Choosing the sign of $g$ ensures that the change in return is
+favorable. Normalization is already a consequence of the state equations,
+which leaves exactly $m$ coordinates to preserve.
+
+\newpage
+\sect{Discrete concavification}
+\begin{thm}[Finite-menu Kamenica--Gentzkow theorem]\label{kg}
+For a finite menu and $\mu\in H$, the maximum sender return over
+implementing experiments is $V(\mu)$. An experiment with at most $m$
+messages attains it. On $H$, $V$ is the least concave function $f$
+such that $f(q(x))\ge v(x)$ for every label $x$. The conclusions also
+hold for compact $A$ with continuous maps $q$ and $v$.
+\end{thm}
+\begin{proof}
+For each $n\le m$ intersect $\Delta(\{1,\dots,n\})\times A^n$
+with the closed condition $M=\mu$. The continuous return map takes
+each such compact set to a compact subset of $\R$. Their finite union
+is nonempty by hull membership and Lemma~\ref{compress}, hence contains
+its supremum. Finite menus carry the discrete topology. Theorem~\ref{split}
+implements a maximizer, and Lemma~\ref{compress} bounds every competitor.
+
+Mix two maximizers on disjoint label sets. The new mean and payoff are
+the corresponding convex combinations. Compressing this lottery proves
+concavity. Single-label lotteries give majorization. For any competing
+concave majorant, Jensen's inequality gives
+$\sum_i w_i v(x_i)\le\sum_i w_i f(q(x_i))\le f(\mu)$.
+Apply this to the maximizing lottery.
+\end{proof}
+\begin{center}\input{envelope.tex}\end{center}
+\figcap{1}{The seven dots give a discrete menu. At prior $.4$, mixing
+beliefs $.3$ and $.8$ with weights $.8$ and $.2$ raises payoff from
+$.4$ to $.74$. The slopes of the upper boundary are $2$, $.4$ and $-2$.
+The vertical gap at a menu point measures the benefit of splitting there.}
+
+\lead{Scope.}
+For a finite posterior grid this is the envelope of that grid on its hull.
+No interpolation assumption licenses comparison with unlisted posteriors.
+The next model allows every binary belief and has a discontinuous payoff.
+We prove its optimum directly.
+
+\newpage
+\sect{Threshold actions and the value of commitment}
+Write $p$ for the prior probability of a good state. At posterior $x$,
+the receiver approves exactly when $x\ge k$, including equality. The sender
+earns one for approval and zero otherwise. A plan has weights
+$w\in\Delta(I)$ and beliefs $z_i\in[0,1]$ with $\sum_i w_i z_i=p$.
+The map $x\mapsto(1-x,x)$ identifies these plans with the experiments
+in Theorem~\ref{split}. Define
+\[
+ D_i=\one\{z_i\ge k\},\qquad a=\sum_i w_iD_i,\qquad
+ b=\sum_i w_iD_i z_i .
+\]
+Here $a$ is the approval probability and $b$ is the unconditional mass
+of good approvals. Confusing $b$ with the quality $b/a$ of approved
+cases would change the welfare criterion.
+
+\begin{thm}[Commitment premium]\label{threshold}
+For $0<k\le1$, the optimal approval rate is
+$B(p,k)=\min\{1,p/k\}$. Every maximizing plan has $b=p$.
+Under free message substitution, impose
+$w_i>0\Rightarrow D_j\le D_i$ for every $i,j$.
+The resulting rate is $\one\{p\ge k\}$. Thus commitment adds $p/k$
+below $k$ and zero at or above $k$.
+\end{thm}
+\begin{proof}
+Since $ka\le b\le p$ and $a\le1$, the asserted bound follows.
+When $p<k$, put probability $p/k$ on $k$ and the remainder on zero.
+When $p\ge k$, pool at $p$. In the first case equality in the bound
+requires $b=p$. In the second, $a=1$ means the mass of rejected cases
+is zero, so $b=p$ again.
+
+If any label induces approval, substitution forces approval at every
+used label. The mean is then at least $k$. Otherwise all beliefs are
+strictly below $k$ and so is their finite weighted mean. A constant
+message at $p$ attains the benchmark.
+\end{proof}
+
+\lead{Receiver surplus.}
+Suppose rejection pays zero, approval pays $1-t$ in the good state and
+$-t$ otherwise. Expected surplus is $U_t(a,b)=b-ta$. When $k=t$,
+$0<t\le1$, every sender optimum gives
+\[
+             U_t(B(p,t),p)=p-t\min\{1,p/t\}=\max\{0,p-t\}.
+\]
+This is exactly the pooling surplus, including at the tie. The equality
+concerns sender optima. Other informative tests can yield strictly higher
+receiver surplus.
+
+\newpage
+\sect{The entire approval and welfare region}
+For the rest of the design problem take $0\le p<k\le1$. Thus silence
+induces rejection. The receiver's realized payoffs can still use a
+different cutoff $0<t\le1$. Examples include a regulator applying a
+mandated score threshold or a platform using a conservative estimate.
+
+\begin{thm}[Two-message region]\label{region}
+A finite experiment attains $(a,b)$ if and only if
+\begin{equation}
+             a\ge0,\qquad ka\le b\le\min\{a,p\}. \label{poly}
+\end{equation}
+Every point in this region can be implemented with two labels.
+\end{thm}
+\begin{proof}
+Summing the approval inequality gives $ka\le b$. Good approvals are
+a subset of both approvals and good cases. Conversely, for $a=0$ one
+has $b=0$ and pooling suffices. For $a>0$, \eqref{poly} gives
+$a\le p/k<1$. Give the two messages weights $a,1-a$ and beliefs
+\[
+       x_+=b/a,\qquad x_-=(p-b)/(1-a).
+\]
+The first lies in $[k,1]$. The second is nonnegative and strictly below
+$k$ since $p-b\le p-ka<k(1-a)$. Their weighted mean is $p$.
+\end{proof}
+
+\lead{Sharp welfare bounds.}
+For any $0\le a\le p/k$ the interval of receiver surpluses is
+\[
+           (k-t)a \ \le\ U_t\ \le\ \min\{a,p\}-ta .
+\]
+All intermediate values are achieved by varying $b$. At $a=p/k$ the
+interval collapses to $(k-t)p/k$. For $p>0$ the receiver gains strictly
+when $k>t$, breaks even for $k=t$ and loses strictly when $k<t$,
+relative to silence under the applied rule. This last case measures the
+cost of approving some cases with negative true expected payoff.
+
+\lead{How much approval must be surrendered?}
+Nonnegative surplus at a prescribed feasible $a$ is possible exactly
+when $a\le p/t$. Necessity uses $ta\le b\le p$. For sufficiency choose
+$b=\min\{a,p\}$ and use $t\le1$. Thus for $k<t$ the smallest cut in
+approvals from the unconstrained optimum is $p/k-p/t$. At the new
+optimum the sender can put all good cases into the approval group.
+Reducing approvals without selecting which cases to remove can leave
+the lower welfare endpoint negative.
+
+\newpage
+\sect{A guarantee under uncertain delivery}
+Independently of the state and label, the test reaches the receiver
+with probability $d\in[\ell,1]$, where $0<\ell\le1$. A visible erasure
+leaves belief $p<k$ and leads to rejection. The sender pays a fixed fee
+$c$ for running the test, even on erasure. A contract requires
+$d(b-ta)\ge r$ for every $d$, with $r\ge0$. We price the contract
+conditional on running it. Participation is a separate decision.
+
+\begin{thm}[Robust frontier]\label{robust}
+Let $0\le p<k\le1$ and $0<t\le1$. The contract is feasible exactly
+when $r\le R=\ell(1-t)p$. In this range the largest guaranteed net
+sender payoff and the corresponding conditional approval rate are
+\begin{equation}
+ G(r)=\ell A(r)-c,\qquad
+ A(r)=\min\left\{\frac pk,\frac{p-r/\ell}{t}\right\}.
+ \label{frontier}
+\end{equation}
+Two messages suffice. The exact loss relative to costless certain
+delivery at cutoff $k$ without a guarantee is
+\begin{equation}
+ \frac pk-G(r)=(1-\ell)\frac pk+c+
+                \frac{[r-r_0]_+}{t},\quad
+ r_0=\ell\left(p-t\frac pk\right), \qquad [x]_+=\max\{0,x\}.
+ \label{loss}
+\end{equation}
+\end{thm}
+\begin{proof}
+The constraint at $\ell$ forces $b-ta\ge r/\ell\ge0$, so every larger
+delivery rate works. As $b\le a$ and $b\le p$,
+$b-ta\le(1-t)b\le(1-t)p$. Moreover $ka\le p$ and
+$ta\le p-r/\ell$. Thus $a\le A(r)$. For $r\le R$, both entries in the
+minimum are at least $p$. Take $a=A(r)$ and $b=p$. These choices satisfy
+\eqref{poly} and the constraint at $\ell$. Theorem~\ref{region} supplies
+the experiment. Since $a\ge0$, the minimum of $da-c$ occurs at $\ell$.
+Substitution of the two branches of \eqref{frontier} gives \eqref{loss}.
+\end{proof}
+
+\lead{The change in marginal cost.}
+A floor is free relative to the unconstrained delivered design precisely
+when $r\le r_0$. If $p>0$ and $k<t$, then $r_0<0$ and even $r=0$ binds.
+If $k=1$ the entire feasible range is free. At the highest floor,
+$a=p$ and $b=p$ deliver full separation whenever $t>0$.
+The term $1/t$ does not depend on the worst delivery probability because
+delivery scales the surplus and sender payoff together.
+
+\newpage
+\sect{A numerical design and the role of skepticism}
+Consider a test with $p=.30$, $k=.60$, $t=.50$, $\ell=.80$ and $c=.04$.
+The highest conditional approval rate is $.50$. The first $.04$ of
+guaranteed surplus costs no approvals, while the largest feasible floor
+is $.12$. The following panels trace the same design in two coordinate
+systems.
+\begin{center}
+\input{region.tex}\hfill\input{frontier.tex}
+\end{center}
+\figcap{2}{Left, the feasible pairs $(a,b)$ and the dashed zero-surplus
+line. The dot maximizes approvals. Right, the worst net payoff $G$ at
+floor $r$. Moving left along $b=p$ in the first panel traces the sloping
+part of the second.}
+\medskip
+
+At $r=.08$, $A=.40$ and $G=.28$. Give a positive report in every
+good case and with probability $1/7$ in a bad case. The approval
+posterior is $.30/.40=.75$, while the rejection posterior is zero.
+At the worst delivery rate the receiver obtains
+$.80(.30-.50\cdot.40)=.08$. The sender gives up $.08$ relative to the
+unconstrained delivered test, which yields $.36$ net.
+
+\lead{A behavioral source of a high cutoff.}
+Suppose the receiver puts weight $u\in(0,1]$ on the Bayesian posterior
+and the rest on the prior. For $0\le p<t\le1$,
+\[
+ (1-u)p+ux\ge t \quad\Longleftrightarrow\quad
+ x\ge k_u=p+(t-p)/u .
+\]
+Whenever $k_u\le1$, the loss in optimal approval from skepticism alone is
+\[
+ B(p,t)-B(p,k_u)=
+ \frac{p(t-p)(1-u)}{t(up+t-p)} .
+\]
+This follows by taking the difference of the two ratios. At $k_u=1$
+only a conclusive positive report works. If $k_u>1$, even that report
+fails and the approval rate is zero. Extending $p/k_u$ past this point
+would overstate the attainable payoff. In the example, $u=2/3$ produces
+the stated cutoff. With $u<2/7$ no positive report can succeed.
+
+\lead{Limits.}
+Unobserved substitution, state-dependent erasure and endogenous attention
+change the posterior problem. None is represented by the independent
+delivery factor. The guarantee is ex ante and need not hold separately
+for each realized state.
+
+\newpage
+\sect{Granular assumption record}
+Each row identifies a declaration in the namespace \name{Disclosure}.
+The bundled conditions below expand the Lean premises. All scalar
+variables are real unless an index or count is specified. A letter
+in the column headed $F$ denotes an explicit \name{Fintype} instance.
+A dash means none. Types $I,S,A$ denote messages, states and menu
+labels. Free functions and vectors of the displayed types have no
+additional restrictions. The accompanying \name{statements.txt} gives
+the full binder order and conclusions.
+
+\lead{Geometry and implementation.}
+Write $Q$ for $\forall x\in A,\ q(x)\in\Delta(S)$, $W$ for
+$w\in\Delta(I)$, $H=\co(q(A))$, and $C$ for a topology and compact
+space instance on $A$ together with continuity of $q$ and $v$.
+In rows using $x:I\to A$, the induced message beliefs are $q\circ x$.
+For message-indexed $q_i$, use $Q_I$ for $\forall i,\ q_i\in\Delta(S)$.
+The joint equality $J$ means \eqref{joint} at every $(s,i)$.
+\par\medskip
+{\small
+\renewcommand{\arraystretch}{1.35}
+\noindent\begin{tabular}{@{}l c >{\raggedright\arraybackslash}p{3.82in}@{}}
+\toprule
+\textbf{Declaration} & $F$ & \textbf{Remaining premises}\\
+\midrule
+\name{splitting} & $S,I$ & $\mu\in\Delta(S)$, $W$, $Q_I$.\\
+\name{marginal} & $S$ & $Q_I$, $J$, chosen $i:I$. No kernel row condition.\\
+\name{reindex} & $I$ & $W$, arbitrary $q,v,x$.\\
+\name{direction} & $S,I$ & $z_i\in\Delta(S)$ for all $i$, $|S|<|I|$, arbitrary returns $y_i$.\\
+\name{compress} & $S,I$ & $Q,W$, arbitrary $x,v$.\\
+\name{feasible} & $S$ & $Q$, $\mu\in H$, arbitrary $v$.\\
+\name{compactReturns} & --- & $C$, arbitrary $\mu$ and $n\in\mathbb N$.\\
+\name{maximum} & $S$ & $Q,C$, $\mu\in H$.\\
+\name{upper} & $S,I$ & $Q,C,W$, arbitrary $x$.\\
+\name{optimum} & $S$ & $Q,C$, $\mu\in H$.\\
+\name{experimentBound} & $S,I$ & $Q,C,W$, $\mu\in\Delta(S)$, implementation of $(\mu,w,q\circ x)$.\\
+\name{envelope} & $S$ & $Q,C$. The conclusion ranges over $H$.\\
+\name{pureMenu} & $S$ & Decidable equality on $S$, chosen $s:S$.\\
+\name{sharpCard} & $S,I$ & Decidable equality on $S$, $\mu_s>0$ for every $s$, $\sum_i w_i e_{x_i}=\mu$ for $x:I\to S$.\\
+\name{discreteKG} & $S$ & \name{Finite} $A$, $Q$, $\mu\in H$. No topology supplied.\\
+\bottomrule
+\end{tabular}\par}
+\medskip
+The last row packages attainment, the bound against every finite
+competitor, concavity, majorization and minimality. Its proof equips the
+finite menu with the discrete topology. The type of competitors inside
+its conclusion has its own finite enumeration.
+
+\newpage
+\sect{Assumptions for actions and guarantees}
+Write $P$ for $p\in[0,1]$, $Z$ for $z_i\in[0,1]$ for every $i$, and
+$L$ for the record \name{Plan} consisting of $W,Z,\sum_i w_i z_i=p$.
+Use $D$ for $0<\ell\le1$, $T$ for $0<t\le1$, $K$ for $p<k\le1$.
+Write $R_b$ for $\forall d\in[\ell,1],\,r\le d(b-ta)$.
+In rows containing $L$, $a,b$ are calculated from that plan at cutoff
+$k$ unless the row specifies $t$. Variables not constrained in a row
+are arbitrary. The two-message predicate \name{Achievable} uses the
+fixed type \name{Bool} with its built-in enumeration.
+\par\medskip
+{\small
+\renewcommand{\arraystretch}{1.30}
+\noindent\begin{tabular}{@{}l c >{\raggedright\arraybackslash}p{3.85in}@{}}
+\toprule
+\textbf{Declaration} & $F$ & \textbf{Remaining premises}\\
+\midrule
+\name{binaryLaw} & --- & $P$.\\
+\name{implementation} & $I$ & $P,W,Z$.\\
+\name{bounds} & $I$ & $L$, arbitrary $k$.\\
+\name{pool} & --- & $P$, arbitrary $k$.\\
+\name{region} & --- & $P,K$, arbitrary $a,b$.\\
+\name{threshold} & --- & $P$, $0<k\le1$. Competitors quantify over finite $J$ and plans.\\
+\name{cheapTalk} & $I$ & $L$ and $\forall i,j,\ w_i>0\Rightarrow D_j\le D_i$.\\
+\name{ban} & $I$ & $L$, $1<k$.\\
+\name{invariant} & $I$ & $P,T,L$, $a=B(p,t)$ at cutoff $t$.\\
+\name{signs} & --- & $0<p<k$, arbitrary $t$. Algebraic sign statement.\\
+\name{safetyCost} & --- & $P,K,T$, $0\le a\le p/k$.\\
+\name{effective} & --- & $0<u$, arbitrary $p,t,x$.\\
+\name{skepticismLoss} & --- & $0\le p<t$, $0<u\le1$. Ratio identity for $B$.\\
+\name{worst} & --- & $D$, $r\ge0$.\\
+\name{ceiling} & $I$ & $L$, $0\le t\le1$, $D,R_b$.\\
+\name{robustUpper} & $I$ & $L$, $k>0$, $t>0$, $D,R_b$.\\
+\name{robustOptimal} & --- & $P,K$, $t>0$, $D$, $0\le r\le\ell(1-t)p$.\\
+\name{freeFloor} & --- & $t>0$, $\ell>0$, arbitrary $p,k,r$.\\
+\name{netGuarantee} & --- & $a\ge0$, $\ell\le1$, arbitrary $c$.\\
+\name{loss} & --- & $t>0$, $\ell>0$, arbitrary $p,k,r,c$.\\
+\name{frontier} & --- & $P,K,T,D$, $r\ge0$, arbitrary $c$.\\
+\bottomrule
+\end{tabular}\par}
+\medskip
+The algebraic lemmas can have weaker premises than their economic
+applications. In particular, \name{best} is defined by a ratio even for
+$k>1$. The economic interpretation uses \name{threshold} only on
+$(0,1]$ and \name{ban} above one. The frontier theorem quantifies over
+two labels. The unrestricted upper bounds and the region construction
+explain why expanding the message alphabet cannot improve it.
+
+\newpage
+\sect{Verification and interpretation}
+\lead{Proof audit.}
+The development uses Lean 4.33.1 and Mathlib at the corresponding release.
+The four source modules separate splitting and compression, compact
+optimization, binary actions, and robust welfare. The kernel checks all
+36 named theorems. The file \name{Audit.lean} requests the transitive
+axiom dependencies of each. The resulting lists contain only
+\name{propext}, \name{Classical.choice} and \name{Quot.sound}.
+There are no admitted proofs or project axioms. Real-valued optimization
+is noncomputable in the formalization. The executable calculations below
+supply separate checks on examples.
+
+\lead{Independent finite calculations.}
+The standard-library Python program \name{verify.py} uses rational
+arithmetic throughout the comparisons. It enumerates independent
+supports for finite menus by rectangular elimination, reconstructs the
+kernel including null states, and checks the envelope in Figure 1 at
+101 priors. It also checks pure menus with one through six states.
+On an eighths grid it evaluates 72 threshold problems, constructs 151
+feasible joint tables and optimizes 612 problems with distorted beliefs.
+The latter menus include the effective cutoff whenever it lies in the
+unit interval.
+
+For the robust problem the program intersects pairs of boundary lines
+in the two-dimensional joint table, discards infeasible intersections
+and compares the best remaining vertex with \eqref{frontier}. The
+3,177 cases include floors beyond the feasibility ceiling, ties at the
+change in slope and tests of the fee identity. Nonnegative entries of
+the joint table and both message obedience constraints are checked.
+The drawings use vector paths generated from the same calculations.
+The grid checks do not substitute for proofs over real parameters.
+
+\lead{Scope of verification.}
+The formal statements start from stochastic kernels, a specified decision
+rule, and the displayed ex ante payoff functions. They do not infer
+behavioral parameters from data. In particular, the robust criterion
+already incorporates the independent erasure model. An application must
+justify that modeling choice before using the guarantee.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{kg} E. Kamenica and M. Gentzkow (2011).
+\href{https://doi.org/10.1257/aer.101.6.2590}{Bayesian persuasion}.
+\emph{American Economic Review} 101(6), 2590--2615.
+\bibitem{ich} S. Ichihashi (2019).
+\href{https://doi.org/10.1016/j.geb.2019.07.006}{Limiting sender's information in Bayesian persuasion}.
+\emph{Games and Economic Behavior} 117, 276--288.
+\bibitem{pan} Y. Pan, S. Zhao, M. Tambe and Y. Chen (2026).
+\href{https://arxiv.org/abs/2605.15331}{Learning to persuade a biased receiver}.
+Preprint, arXiv:2605.15331.
+\bibitem{fe} Formal Economics (2026).
+\href{https://formal-economics.github.io/}{A machine-checked reference library for economic theory}.
+Project website.
+\end{thebibliography}
+\endgroup
+\end{document}

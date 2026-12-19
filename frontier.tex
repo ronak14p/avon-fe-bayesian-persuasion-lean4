@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=38cm,y=7cm,font=\small]
+\draw[ink] (0,.41) node[above] {$G$} -- (0,0) -- (.14,0) node[right] {$r$};
+\foreach \x in {.04,.08,.12}{\node[below] at (\x,0) {\x};}
+\foreach \y in {.2,.36}{\node[left] at (0,\y) {\y};}
+\draw[ink,dotted] (.04,0)--(.04,.36) (.12,0)--(.12,.2)--(0,.2);
+\draw[clay,very thick] (0.000000,0.360000) -- (0.040000,0.360000) -- (0.120000,0.200000);
+\fill[clay] (.04,.36) circle (2pt) node[above] {free floor};
+\fill[clay] (.12,.20) circle (2pt);
+\node[below left] at (0,0) {$0$};
+\end{tikzpicture}

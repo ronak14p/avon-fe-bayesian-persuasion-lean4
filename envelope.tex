@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=11cm,y=4.8cm,font=\small]
+\foreach \x in {0,.2,.4,.6,.8,1}{\draw[gridline] (\x,0)--(\x,1);
+\node[below] at (\x,0) {\x};\node[left] at (0,\x) {\x};
+\draw[gridline] (0,\x)--(1,\x);}
+\draw[ink] (0,1)--(0,0)--(1,0);
+\draw[thick,sea] (0.000000,0.100000) -- (0.300000,0.700000) -- (0.800000,0.900000) -- (1.000000,0.500000);
+\draw[dashed,ink] (.4,0)--(.4,.74)--(0,.74);
+\fill[sea] (.4,.74) circle (2.1pt) node[above=4pt] {$V(.4)=.74$};
+\node[below=17pt] at (.5,0) {Probability of the good state};
+\node[rotate=90] at (-.105,.5) {Sender payoff};
+\fill[clay] (0.000000,0.100000) circle (2.5pt);
+\fill[clay] (0.100000,0.200000) circle (2.5pt);
+\fill[clay] (0.300000,0.700000) circle (2.5pt);
+\fill[clay] (0.400000,0.400000) circle (2.5pt);
+\fill[clay] (0.600000,0.600000) circle (2.5pt);
+\fill[clay] (0.800000,0.900000) circle (2.5pt);
+\fill[clay] (1.000000,0.500000) circle (2.5pt);
+\end{tikzpicture}

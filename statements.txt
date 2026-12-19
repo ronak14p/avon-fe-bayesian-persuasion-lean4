@@ -1,0 +1,118 @@
+Disclosure.splitting {S I : Type} [Fintype S] [Fintype I] {p : S → ℝ} {w : I → ℝ} {q : I → S → ℝ}
+  (hp : p ∈ stdSimplex ℝ S) (hw : w ∈ stdSimplex ℝ I) (hq : ∀ (i : I), q i ∈ stdSimplex ℝ S) :
+  ∑ i, w i • q i = p ↔ Disclosure.Experiment p w q
+Disclosure.marginal {S I : Type} [Fintype S] {p : S → ℝ} {w : I → ℝ} {q : I → S → ℝ} {K : S → I → ℝ}
+  (hq : ∀ (i : I), q i ∈ stdSimplex ℝ S) (h : ∀ (s : S) (i : I), p s * K s i = w i * q i s) (i : I) :
+  ∑ s, p s * K s i = w i
+Disclosure.reindex {S I A : Type} [Fintype I] (q : A → S → ℝ) (v : A → ℝ) {w : I → ℝ} (x : I → A)
+  (hw : w ∈ stdSimplex ℝ I) : ∑ i, w i * v (x i) ∈ Disclosure.Returns q v (∑ i, w i • q (x i)) (Fintype.card I)
+Disclosure.direction {S I : Type} [Fintype S] [Fintype I] (z : I → S → ℝ) (y : I → ℝ)
+  (hz : ∀ (i : I), z i ∈ stdSimplex ℝ S) (hc : Fintype.card S < Fintype.card I) :
+  ∃ g, ∑ i, g i • z i = 0 ∧ ∑ i, g i = 0 ∧ ∑ i, g i * y i ≤ 0 ∧ ∃ i ∈ Finset.univ, 0 < g i
+Disclosure.compress {S I A : Type} [Fintype S] [Fintype I] (q : A → S → ℝ) (v : A → ℝ)
+  (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) {w : I → ℝ} (x : I → A) (hw : w ∈ stdSimplex ℝ I) :
+  ∃ n ≤ Fintype.card S, ∃ r ∈ Disclosure.Returns q v (∑ i, w i • q (x i)) n, ∑ i, w i * v (x i) ≤ r
+Disclosure.feasible {S A : Type} [Fintype S] {q : A → S → ℝ} {p : S → ℝ} (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S)
+  (v : A → ℝ) (hp : p ∈ (convexHull ℝ) (Set.range q)) : (Disclosure.Small q v p).Nonempty
+Disclosure.compactReturns {S A : Type} {q : A → S → ℝ} {v : A → ℝ} [TopologicalSpace A] [CompactSpace A]
+  (cq : Continuous q) (cv : Continuous v) (p : S → ℝ) (n : ℕ) : IsCompact (Disclosure.Returns q v p n)
+Disclosure.maximum {S A : Type} [Fintype S] {q : A → S → ℝ} {v : A → ℝ} {p : S → ℝ} [TopologicalSpace A]
+  [CompactSpace A] (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) (cq : Continuous q) (cv : Continuous v)
+  (hp : p ∈ (convexHull ℝ) (Set.range q)) : IsGreatest (Disclosure.Small q v p) (Disclosure.value q v p)
+Disclosure.upper {S A I : Type} [Fintype S] {q : A → S → ℝ} {v : A → ℝ} [TopologicalSpace A] [CompactSpace A]
+  (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) (cq : Continuous q) (cv : Continuous v) [Fintype I] {w : I → ℝ} (x : I → A)
+  (hw : w ∈ stdSimplex ℝ I) : ∑ i, w i * v (x i) ≤ Disclosure.value q v (∑ i, w i • q (x i))
+Disclosure.optimum {S A : Type} [Fintype S] {q : A → S → ℝ} {v : A → ℝ} {p : S → ℝ} [TopologicalSpace A]
+  [CompactSpace A] (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) (cq : Continuous q) (cv : Continuous v)
+  (hp : p ∈ (convexHull ℝ) (Set.range q)) :
+  ∃ n ≤ Fintype.card S,
+    ∃ w x, w ∈ stdSimplex ℝ (Fin n) ∧ Disclosure.Experiment p w (q ∘ x) ∧ ∑ i, w i * v (x i) = Disclosure.value q v p
+Disclosure.experimentBound {S A I : Type} [Fintype S] {q : A → S → ℝ} {v : A → ℝ} {p : S → ℝ} [TopologicalSpace A]
+  [CompactSpace A] (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) (cq : Continuous q) (cv : Continuous v)
+  (hp : p ∈ stdSimplex ℝ S) [Fintype I] {w : I → ℝ} (x : I → A) (hw : w ∈ stdSimplex ℝ I)
+  (he : Disclosure.Experiment p w (q ∘ x)) : ∑ i, w i * v (x i) ≤ Disclosure.value q v p
+Disclosure.envelope {S A : Type} [Fintype S] {q : A → S → ℝ} {v : A → ℝ} [TopologicalSpace A] [CompactSpace A]
+  (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) (cq : Continuous q) (cv : Continuous v) :
+  ConcaveOn ℝ ((convexHull ℝ) (Set.range q)) (Disclosure.value q v) ∧
+    (∀ (a : A), v a ≤ Disclosure.value q v (q a)) ∧
+      ∀ (f : (S → ℝ) → ℝ),
+        ConcaveOn ℝ ((convexHull ℝ) (Set.range q)) f →
+          (∀ (a : A), v a ≤ f (q a)) → ∀ p ∈ (convexHull ℝ) (Set.range q), Disclosure.value q v p ≤ f p
+Disclosure.pureMenu {S : Type} [Fintype S] [DecidableEq S] (s : S) : Disclosure.pureBelief s ∈ stdSimplex ℝ S
+Disclosure.sharpCard {S I : Type} [Fintype S] [Fintype I] [DecidableEq S] {p : S → ℝ} (hp : ∀ (s : S), 0 < p s)
+  (w : I → ℝ) (x : I → S) (hm : ∑ i, w i • Disclosure.pureBelief (x i) = p) : Fintype.card S ≤ Fintype.card I
+Disclosure.discreteKG {A S : Type} [Fintype S] [Finite A] {q : A → S → ℝ} {v : A → ℝ} {p : S → ℝ}
+  (hq : ∀ (a : A), q a ∈ stdSimplex ℝ S) (hp : p ∈ (convexHull ℝ) (Set.range q)) :
+  (∃ n ≤ Fintype.card S,
+      ∃ w x,
+        w ∈ stdSimplex ℝ (Fin n) ∧ Disclosure.Experiment p w (q ∘ x) ∧ ∑ i, w i * v (x i) = Disclosure.value q v p) ∧
+    (∀ (J : Type) [inst : Fintype J] (w : J → ℝ) (x : J → A),
+        w ∈ stdSimplex ℝ J → Disclosure.Experiment p w (q ∘ x) → ∑ i, w i * v (x i) ≤ Disclosure.value q v p) ∧
+      ConcaveOn ℝ ((convexHull ℝ) (Set.range q)) (Disclosure.value q v) ∧
+        (∀ (a : A), v a ≤ Disclosure.value q v (q a)) ∧
+          ∀ (f : (S → ℝ) → ℝ),
+            ConcaveOn ℝ ((convexHull ℝ) (Set.range q)) f →
+              (∀ (a : A), v a ≤ f (q a)) → ∀ r ∈ (convexHull ℝ) (Set.range q), Disclosure.value q v r ≤ f r
+Disclosure.binaryLaw {p : ℝ} (hx : p ∈ Set.Icc 0 1) : Disclosure.binary p ∈ stdSimplex ℝ Bool
+Disclosure.implementation {I : Type} [Fintype I] {w z : I → ℝ} {p : ℝ} (hp : p ∈ Set.Icc 0 1) (hw : w ∈ stdSimplex ℝ I)
+  (hz : ∀ (i : I), z i ∈ Set.Icc 0 1) :
+  Disclosure.Plan p w z ↔ Disclosure.Experiment (Disclosure.binary p) w (Disclosure.binary ∘ z)
+Disclosure.bounds {I : Type} [Fintype I] {w z : I → ℝ} {p : ℝ} (h : Disclosure.Plan p w z) (k : ℝ) :
+  0 ≤ Disclosure.takeup k w z ∧
+    Disclosure.takeup k w z ≤ 1 ∧
+      k * Disclosure.takeup k w z ≤ Disclosure.good k w z ∧ Disclosure.good k w z ≤ min (Disclosure.takeup k w z) p
+Disclosure.pool {p : ℝ} (hp : p ∈ Set.Icc 0 1) (k : ℝ) :
+  Disclosure.Achievable p k (Disclosure.act k p) (Disclosure.act k p * p)
+Disclosure.region {p k a b : ℝ} (hp : p ∈ Set.Icc 0 1) (hk : p < k) (hk1 : k ≤ 1) :
+  Disclosure.Achievable p k a b ↔ 0 ≤ a ∧ k * a ≤ b ∧ b ≤ min a p
+Disclosure.threshold {p k : ℝ} (hp : p ∈ Set.Icc 0 1) (hk : 0 < k) (hk1 : k ≤ 1) :
+  Disclosure.Achievable p k (Disclosure.best p k) p ∧
+    (∀ (J : Type) [inst : Fintype J] (u x : J → ℝ),
+        Disclosure.Plan p u x →
+          Disclosure.takeup k u x ≤ Disclosure.best p k ∧
+            (Disclosure.takeup k u x = Disclosure.best p k → Disclosure.good k u x = p)) ∧
+      Disclosure.best p k - Disclosure.act k p = if p < k then p / k else 0
+Disclosure.cheapTalk {I : Type} [Fintype I] {w z : I → ℝ} {p k : ℝ} (h : Disclosure.Plan p w z)
+  (hic : ∀ (i j : I), 0 < w i → Disclosure.act k (z j) ≤ Disclosure.act k (z i)) :
+  Disclosure.takeup k w z = Disclosure.act k p
+Disclosure.ban {I : Type} [Fintype I] {w z : I → ℝ} {p k : ℝ} (h : Disclosure.Plan p w z) (hk : 1 < k) :
+  Disclosure.takeup k w z = 0 ∧ Disclosure.good k w z = 0
+Disclosure.invariant {I : Type} [Fintype I] {w z : I → ℝ} {p t : ℝ} (hp : p ∈ Set.Icc 0 1) (ht : 0 < t) (ht1 : t ≤ 1)
+  (h : Disclosure.Plan p w z) (ho : Disclosure.takeup t w z = Disclosure.best p t) :
+  Disclosure.surplus t (Disclosure.takeup t w z) (Disclosure.good t w z) = max 0 (p - t)
+Disclosure.signs {p k : ℝ} (hp : 0 < p) (hk : p < k) (t : ℝ) :
+  (Disclosure.surplus t (Disclosure.best p k) p < 0 ↔ k < t) ∧
+    (Disclosure.surplus t (Disclosure.best p k) p = 0 ↔ k = t) ∧
+      (0 < Disclosure.surplus t (Disclosure.best p k) p ↔ t < k)
+Disclosure.safetyCost {p k t a : ℝ} (hp : p ∈ Set.Icc 0 1) (hk : p < k) (hk1 : k ≤ 1) (ht : 0 < t) (ht1 : t ≤ 1)
+  (ha : 0 ≤ a) (hc : a ≤ p / k) : (∃ b, Disclosure.Achievable p k a b ∧ 0 ≤ Disclosure.surplus t a b) ↔ a ≤ p / t
+Disclosure.effective {u : ℝ} (hu : 0 < u) (p t x : ℝ) : t ≤ (1 - u) * p + u * x ↔ Disclosure.skeptical p t u ≤ x
+Disclosure.skepticismLoss {p t u : ℝ} (hp : 0 ≤ p) (ht : p < t) (hu : 0 < u) (hu1 : u ≤ 1) :
+  t ≤ Disclosure.skeptical p t u ∧
+    Disclosure.best p t - Disclosure.best p (Disclosure.skeptical p t u) = p * (t - p) * (1 - u) / (t * (u * p + t - p))
+Disclosure.worst {t a b l r : ℝ} (hl : 0 < l) (hl1 : l ≤ 1) (hr : 0 ≤ r) :
+  Disclosure.robust l t r a b ↔ r ≤ l * Disclosure.surplus t a b
+Disclosure.ceiling {I : Type} [Fintype I] {w z : I → ℝ} {p k t l r : ℝ} (h : Disclosure.Plan p w z) (ht1 : t ≤ 1)
+  (ht : 0 ≤ t) (hl : 0 < l) (hl1 : l ≤ 1)
+  (hr : Disclosure.robust l t r (Disclosure.takeup k w z) (Disclosure.good k w z)) : r ≤ l * ((1 - t) * p)
+Disclosure.robustUpper {I : Type} [Fintype I] {w z : I → ℝ} {p k t l r : ℝ} (h : Disclosure.Plan p w z) (hk : 0 < k)
+  (ht : 0 < t) (hl : 0 < l) (hl1 : l ≤ 1)
+  (hr : Disclosure.robust l t r (Disclosure.takeup k w z) (Disclosure.good k w z)) :
+  Disclosure.takeup k w z ≤ Disclosure.cap p k t l r
+Disclosure.robustOptimal {p k t l r : ℝ} (hp : p ∈ Set.Icc 0 1) (hk : p < k) (hk1 : k ≤ 1) (ht : 0 < t) (hl : 0 < l)
+  (hl1 : l ≤ 1) (hr : 0 ≤ r) (hf : r ≤ l * ((1 - t) * p)) :
+  Disclosure.Achievable p k (Disclosure.cap p k t l r) p ∧ Disclosure.robust l t r (Disclosure.cap p k t l r) p
+Disclosure.freeFloor {t l : ℝ} (ht : 0 < t) (hl : 0 < l) (p k r : ℝ) :
+  Disclosure.cap p k t l r = p / k ↔ r ≤ l * (p - t * (p / k))
+Disclosure.netGuarantee {a l : ℝ} (ha : 0 ≤ a) (hl1 : l ≤ 1) (c : ℝ) :
+  IsLeast ((fun d => d * a - c) '' Set.Icc l 1) (l * a - c)
+Disclosure.loss {t l : ℝ} (p k : ℝ) (ht : 0 < t) (hl : 0 < l) (r c : ℝ) :
+  p / k - (l * Disclosure.cap p k t l r - c) = (1 - l) * (p / k) + c + max 0 ((r - l * (p - t * (p / k))) / t)
+Disclosure.frontier {p k t l r : ℝ} (hp : p ∈ Set.Icc 0 1) (hk : p < k) (hk1 : k ≤ 1) (ht : 0 < t) (ht1 : t ≤ 1)
+  (hl : 0 < l) (hl1 : l ≤ 1) (hr : 0 ≤ r) (c : ℝ) :
+  r ≤ l * ((1 - t) * p) ↔
+    IsGreatest
+      {y |
+        ∃ a b,
+          Disclosure.Achievable p k a b ∧ Disclosure.robust l t r a b ∧ IsLeast ((fun d => d * a - c) '' Set.Icc l 1) y}
+      (l * Disclosure.cap p k t l r - c)

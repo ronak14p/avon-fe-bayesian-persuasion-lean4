@@ -1,0 +1,4 @@
+PASS  exact menu LP at 101 priors, pure menus 1..6, null state and unused label
+PASS  72 threshold LPs, 151 joint-mass grid witnesses, 612 biased LPs
+PASS  3177 robust LPs including infeasible floors, binding constraints and fee identities
+PASS  envelope.tex region.tex frontier.tex

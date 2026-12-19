@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=10cm,y=8cm,font=\small]
+\draw[ink] (0,.35) node[above] {$b$} -- (0,0) -- (.58,0) node[right] {$a$};
+\foreach \x in {.1,.2,.3,.4,.5}{\node[below] at (\x,0) {\x};}
+\foreach \y in {.1,.2,.3}{\node[left] at (0,\y) {\y};}
+\draw[sea,thick,fill=sea!13] (0.000000,0.000000) -- (0.300000,0.300000) -- (0.500000,0.300000) -- cycle;
+\draw[clay,dashed] (0,0)--(.56,.28) node[right] {$b=ta$};
+\draw[ink,dotted] (.5,0)--(.5,.30);
+\fill[ink] (.5,.30) circle (2pt);
+\node[above] at (.39,.31) {$b=p$};
+\node[below left] at (0,0) {$0$};
+\end{tikzpicture}
